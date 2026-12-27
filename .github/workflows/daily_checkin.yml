@@ -1,0 +1,28 @@
+name: daily_checkin
+
+on:
+  schedule:
+    - cron: '0 16 * * *'   # UTC 16:00 = 北京时间 00:00
+  workflow_dispatch:
+    inputs:
+      draw:
+        description: 'use available draw spins (true/false)'
+        required: false
+        default: 'true'
+
+permissions:
+  contents: read
+
+jobs:
+  checkin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: run checkin
+        env:
+          XISHU_EMAIL: ${{ secrets.XISHU_EMAIL }}
+          XISHU_PASSWORD: ${{ secrets.XISHU_PASSWORD }}
+          XISHU_KEY: ${{ secrets.XISHU_KEY }}
+          XISHU_DRAW: ${{ inputs.draw || 'true' }}
+        run: python3 loader.py
